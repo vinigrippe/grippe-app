@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "/Users/vinigrippe/Code/vinigrippe-website",
+  "configFile": null,
+  "mode": "development",
+  "pid": 33153,
+  "startTime": "darwin:Thu Nov 26 22:13:14 2026",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}

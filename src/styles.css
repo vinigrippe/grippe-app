@@ -1,0 +1,327 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-green);
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--color-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+::selection {
+  color: var(--color-black);
+  background-color: var(--color-green);
+}
+
+:focus-visible {
+  outline: 3px dashed currentColor;
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Layout */
+
+.app {
+  --sign-width: clamp(150px, 15vw, 240px);
+  --sign-bottom: 3vh;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Typography */
+
+.title {
+  font-weight: 600;
+  font-size: clamp(1.25rem, 1.3vw, 1.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.text {
+  font-size: clamp(1rem, 1vw, 1.2rem);
+  line-height: 1.25;
+}
+
+.text--grey {
+  color: var(--color-grey);
+}
+
+/* Controls over the scene */
+
+.controls {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.control {
+  position: absolute;
+  bottom: var(--sign-bottom);
+  pointer-events: auto;
+}
+
+.control svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.sign {
+  right: 0;
+  width: var(--sign-width);
+}
+
+.sign svg {
+  transform-origin: 70% 95%;
+  transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.sign:hover svg {
+  transform: rotate(-5deg) scale(1.04);
+}
+
+.sign:active svg {
+  transform: rotate(-2deg) scale(0.92);
+  transition-duration: 0.1s;
+}
+
+@media (min-width: 64em) {
+  .control--close {
+    left: 0;
+    right: auto;
+  }
+
+  .control--close svg {
+    transform-origin: 30% 95%;
+  }
+
+  .control--close .sign-hand__body {
+    transform: matrix(-1, 0, 0, 1, 242, 0);
+  }
+}
+
+.control--press {
+  right: calc(var(--sign-width) + 1.5vw);
+  width: clamp(84px, 7.5vw, 120px);
+}
+
+.press-figure__arm {
+  transform-origin: 108px 122px;
+  animation: point 1.6s ease-in-out infinite;
+}
+
+@keyframes point {
+  50% {
+    transform: rotate(-12deg);
+  }
+}
+
+/* Details panel */
+
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  visibility: hidden;
+}
+
+.panel__backdrop {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+/* On small screens the sheet stops above the close sign, which holds it from below. */
+.panel__sheet {
+  --panel-inset: 1rem;
+  position: absolute;
+  inset: 0 0 calc(var(--sign-bottom) + var(--sign-width) * 0.9);
+}
+
+.panel__bg {
+  position: absolute;
+  inset: var(--panel-inset);
+  background-color: var(--color-black);
+  border-radius: 2rem;
+  filter: url(#boil-panel);
+}
+
+.panel__content {
+  position: absolute;
+  inset: var(--panel-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding: 2.5rem 1.25rem 2rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 2rem), transparent);
+}
+
+.panel__column {
+  transform-origin: 100% 50%;
+}
+
+@media (min-width: 64em) {
+  .panel__sheet {
+    --panel-inset: 1.5vh 1vw 1.5vh 0;
+    inset: 0 0 0 auto;
+    width: min(64vw, 1280px);
+  }
+
+  .panel__bg {
+    border-radius: 2.5rem;
+  }
+
+  .panel__content {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 5rem);
+    padding: 8vh 5vw;
+  }
+
+  .panel__column--about {
+    flex: 0 0 min(22rem, 36%);
+  }
+
+  .panel__column--skills {
+    flex: 1;
+  }
+}
+
+.about__line {
+  display: block;
+}
+
+.about__text {
+  margin-top: 1.5rem;
+}
+
+.about__text p + p {
+  margin-top: 1rem;
+}
+
+.about__contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+
+.cta {
+  position: relative;
+  display: inline-flex;
+  gap: 0.5rem;
+  color: var(--color-grey);
+  font-size: clamp(1rem, 1vw, 1.2rem);
+  line-height: 1.3;
+  text-align: left;
+}
+
+.cta__icon {
+  display: inline-block;
+}
+
+.cta__tooltip {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  margin-left: 1.75rem;
+  overflow: hidden;
+  color: var(--color-green);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.skills__title {
+  margin-bottom: 1.5rem;
+}
+
+.skills__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.25rem 3rem;
+}
+
+.skill__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skill__line {
+  flex: 1;
+  height: 2px;
+  background-color: var(--color-grey);
+  opacity: 0.4;
+}
+
+.skill__tag {
+  color: var(--color-green);
+}
+
+.skill__description {
+  margin-top: 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-figure__arm {
+    animation: none;
+  }
+}
