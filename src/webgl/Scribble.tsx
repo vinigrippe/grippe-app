@@ -3,17 +3,19 @@ import { useCursor } from '@react-three/drei'
 import gsap from 'gsap'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Group } from 'three'
-import { palette } from '../config/theme'
 import type { Scribble as ScribbleData } from '../content/scene'
 import { useUi } from '../store/ui'
 import { createScribbleTexture } from './scribbleTexture'
 import { Sprite } from './Sprite'
 import type { Layout } from './useLayout'
 
-const RENDER_ORDER = 20
+/** Above every layer of the figure. */
+const RENDER_ORDER = 100
+/** In front of the figure's hit areas, so clicks reach the scribble first. */
+const HIT_Z = 5
 
 export function Scribble({ data, index, layout }: { data: ScribbleData; index: number; layout: Layout }) {
-  const art = useMemo(() => createScribbleTexture(data, palette.black), [data])
+  const art = useMemo(() => createScribbleTexture(data), [data])
   const visible = useUi((s) => s.ready && !s.panelOpen)
   const cheer = useUi((s) => s.cheer)
   const group = useRef<Group>(null)
@@ -50,10 +52,21 @@ export function Scribble({ data, index, layout }: { data: ScribbleData; index: n
   const size: [number, number, number] = [art.width * fontPx, art.height * fontPx, 1]
 
   return (
-    <group ref={group} scale={0} position={[placement.x, placement.y, 0]} rotation={[0, 0, placement.rotation]}>
+    <group ref={group} scale={0} position={[placement.x, placement.y, HIT_Z]} rotation={[0, 0, placement.rotation]}>
       <Sprite texture={art.texture} renderOrder={RENDER_ORDER} scale={size} />
       {data.action && (
-        <mesh scale={size} onClick={onClick} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+        <mesh
+          scale={size}
+          onClick={(event) => {
+            event.stopPropagation()
+            onClick()
+          }}
+          onPointerOver={(event) => {
+            event.stopPropagation()
+            setHovered(true)
+          }}
+          onPointerOut={() => setHovered(false)}
+        >
           <planeGeometry />
           <meshBasicMaterial colorWrite={false} depthWrite={false} />
         </mesh>

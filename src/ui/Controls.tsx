@@ -1,16 +1,32 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useEffect, useRef } from 'react'
-import { PressFigure } from '../art/PressFigure'
-import { SignHand } from '../art/SignHand'
+import { PressHint } from '../art/PressHint'
 import { controls } from '../content/scene'
 import { useUi } from '../store/ui'
 
 export const PANEL_ID = 'about-panel'
-/** Far enough below the fold to clear the controls' bottom offset. */
-const HIDDEN_OFFSET = 150
+/** Far enough below the fold to clear the controls' bottom offset and shadow. */
+const HIDDEN_OFFSET = 200
 
-/** The sign you press to expand the details, its close twin, and the "PRESS?" hint. */
+function RetroButton({ lines, cross = false }: { lines: string[]; cross?: boolean }) {
+  return (
+    <span className="retro-button">
+      {cross && (
+        <svg className="retro-button__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M3 3 L13 13 M13 3 L3 13" />
+        </svg>
+      )}
+      <span className="retro-button__label">
+        {lines.map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </span>
+    </span>
+  )
+}
+
+/** The window-style button that expands the details, its close twin, and the "PRESS?" hint. */
 export function Controls() {
   const ready = useUi((s) => s.ready)
   const panelOpen = useUi((s) => s.panelOpen)
@@ -51,30 +67,30 @@ export function Controls() {
   return (
     <div ref={scope} className="controls">
       <button type="button" className="control control--press" onClick={openPanel} tabIndex={-1} aria-hidden="true" inert={panelOpen}>
-        <PressFigure label={controls.pressHint} />
+        <PressHint label={controls.pressHint} />
       </button>
       <button
         ref={openButton}
         type="button"
-        className="control control--open sign"
+        className="control control--open"
         onClick={openPanel}
         aria-label={controls.openLabel}
         aria-expanded={panelOpen}
         aria-controls={PANEL_ID}
         inert={panelOpen}
       >
-        <SignHand lines={controls.openSign} />
+        <RetroButton lines={controls.openSign} />
       </button>
       <button
         ref={closeButton}
         type="button"
-        className="control control--close sign"
+        className="control control--close"
         onClick={closePanel}
         aria-label={controls.closeLabel}
         aria-controls={PANEL_ID}
         inert={!panelOpen}
       >
-        <SignHand lines={controls.closeSign} cross />
+        <RetroButton lines={controls.closeSign} cross />
       </button>
     </div>
   )

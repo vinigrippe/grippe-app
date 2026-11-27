@@ -11,12 +11,12 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: var(--color-green);
+  background: linear-gradient(to bottom, var(--color-sky-top), var(--color-sky-bottom));
 }
 
 body {
   font-family: var(--font-ui);
-  color: var(--color-white);
+  color: var(--color-black);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -39,14 +39,14 @@ ul {
 }
 
 ::selection {
-  color: var(--color-black);
-  background-color: var(--color-green);
+  color: var(--color-white);
+  background-color: var(--color-navy);
 }
 
+/* Dotted focus rectangle, like the old desktop. */
 :focus-visible {
-  outline: 3px dashed currentColor;
-  outline-offset: 4px;
-  border-radius: 0.5rem;
+  outline: 2px dotted currentColor;
+  outline-offset: 3px;
 }
 
 .sr-only {
@@ -58,18 +58,21 @@ ul {
   white-space: nowrap;
 }
 
-.filters {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
 /* Layout */
 
 .app {
   --sign-width: clamp(150px, 15vw, 240px);
   --sign-bottom: 3vh;
+  --sign-side: clamp(1rem, 2.5vw, 3rem);
+  /* Raised and sunken 3D edges of classic window chrome. */
+  --bevel-raised: inset -2px -2px var(--color-black), inset 2px 2px var(--color-white),
+    inset -4px -4px var(--color-silver-dark), inset 4px 4px var(--color-silver-light);
+  --bevel-pressed: inset -2px -2px var(--color-white), inset 2px 2px var(--color-black),
+    inset -4px -4px var(--color-silver-light), inset 4px 4px var(--color-silver-dark);
+  --bevel-sunken: inset -2px -2px var(--color-white), inset 2px 2px var(--color-silver-dark),
+    inset -4px -4px var(--color-silver-light), inset 4px 4px var(--color-black);
+  /* Die-cut white border and drop shadow, matching the stickers. */
+  --sticker: 0 0 0 6px var(--color-white), 6px 10px 18px 4px rgb(10 20 70 / 0.35);
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -115,59 +118,102 @@ ul {
   pointer-events: auto;
 }
 
-.control svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
+.control:focus-visible {
+  outline: none;
 }
 
-.sign {
-  right: 0;
-  width: var(--sign-width);
-}
-
-.sign svg {
-  transform-origin: 70% 95%;
-  transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.sign:hover svg {
-  transform: rotate(-5deg) scale(1.04);
-}
-
-.sign:active svg {
-  transform: rotate(-2deg) scale(0.92);
-  transition-duration: 0.1s;
+.control--open,
+.control--close {
+  right: var(--sign-side);
 }
 
 @media (min-width: 64em) {
   .control--close {
-    left: 0;
+    left: var(--sign-side);
     right: auto;
   }
+}
 
-  .control--close svg {
-    transform-origin: 30% 95%;
-  }
+.retro-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: var(--sign-width);
+  padding: 0.85rem 1.4rem 1rem;
+  font-family: var(--font-hand);
+  font-weight: var(--font-hand-weight);
+  font-size: clamp(1.3rem, 1.9vw, 2rem);
+  line-height: 0.95;
+  background-color: var(--color-silver);
+  box-shadow: var(--bevel-raised), var(--sticker);
+  transform: rotate(-3deg);
+  transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
 
-  .control--close .sign-hand__body {
-    transform: matrix(-1, 0, 0, 1, 242, 0);
-  }
+.control:hover .retro-button {
+  transform: rotate(-1deg) scale(1.05);
+}
+
+.control:active .retro-button {
+  box-shadow: var(--bevel-pressed), var(--sticker);
+  transform: rotate(-1deg) scale(0.97) translate(2px, 2px);
+  transition-duration: 0.1s;
+}
+
+.retro-button__label span {
+  display: block;
+}
+
+.control:focus-visible .retro-button__label {
+  outline: 2px dotted currentColor;
+  outline-offset: 4px;
+}
+
+.retro-button__icon {
+  width: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: square;
 }
 
 .control--press {
-  right: calc(var(--sign-width) + 1.5vw);
-  width: clamp(84px, 7.5vw, 120px);
+  right: calc(var(--sign-side) + var(--sign-width) + 2vw);
+  bottom: calc(var(--sign-bottom) + 0.5rem);
 }
 
-.press-figure__arm {
-  transform-origin: 108px 122px;
-  animation: point 1.6s ease-in-out infinite;
+.press-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-hand);
+  font-weight: var(--font-hand-weight);
+  font-size: clamp(1.1rem, 1.5vw, 1.6rem);
+  color: var(--color-word-ink);
+  -webkit-text-stroke: 0.3em var(--color-white);
+  paint-order: stroke fill;
 }
 
-@keyframes point {
-  50% {
-    transform: rotate(-12deg);
+.press-hint__cursor {
+  width: clamp(26px, 2.4vw, 38px);
+  overflow: visible;
+  filter: drop-shadow(3px 4px 0 rgb(10 20 70 / 0.3));
+  animation: tap 1.6s ease-in-out infinite;
+}
+
+/* Tip turned towards the button, tapping at it. */
+@keyframes tap {
+  0%,
+  100% {
+    transform: rotate(100deg);
+  }
+  45% {
+    transform: translateX(45%) rotate(100deg);
+  }
+  55% {
+    transform: translateX(45%) rotate(100deg) scale(0.85);
   }
 }
 
@@ -186,28 +232,89 @@ ul {
   cursor: pointer;
 }
 
-/* On small screens the sheet stops above the close sign, which holds it from below. */
+/* On small screens the window stops above the close button. */
 .panel__sheet {
   --panel-inset: 1rem;
+  --frame: 6px;
+  --titlebar: 2.5rem;
   position: absolute;
-  inset: 0 0 calc(var(--sign-bottom) + var(--sign-width) * 0.9);
+  inset: 0 0 calc(var(--sign-bottom) + 5.5rem);
 }
 
 .panel__bg {
   position: absolute;
   inset: var(--panel-inset);
-  background-color: var(--color-black);
-  border-radius: 2rem;
-  filter: url(#boil-panel);
+  padding: var(--frame);
+  background-color: var(--color-silver);
+  box-shadow: var(--bevel-raised), var(--sticker);
+}
+
+/* The white, sunken area the text sits on. */
+.panel__bg::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--frame) + var(--titlebar) + 4px) var(--frame) var(--frame);
+  background-color: var(--color-white);
+  box-shadow: var(--bevel-sunken);
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--titlebar);
+  padding: 0 0.35rem 0 0.8rem;
+  color: var(--color-white);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.1vw, 1.25rem);
+  background: linear-gradient(90deg, var(--color-navy), var(--color-title-blue));
+}
+
+.titlebar__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titlebar__buttons {
+  display: flex;
+  gap: 3px;
+}
+
+.titlebar__button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 1.75rem;
+  color: var(--color-black);
+  background-color: var(--color-silver);
+  box-shadow: var(--bevel-raised);
+}
+
+.titlebar__button:last-child {
+  margin-left: 4px;
+}
+
+button.titlebar__button:active {
+  box-shadow: var(--bevel-pressed);
+}
+
+.titlebar__button svg {
+  width: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
 }
 
 .panel__content {
   position: absolute;
   inset: var(--panel-inset);
+  margin: calc(var(--frame) + var(--titlebar) + 8px) calc(var(--frame) + 6px) calc(var(--frame) + 6px);
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
-  padding: 2.5rem 1.25rem 2rem;
+  padding: 2rem 1.25rem;
   overflow-y: auto;
   scrollbar-width: none;
   mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 2rem), transparent);
@@ -219,20 +326,16 @@ ul {
 
 @media (min-width: 64em) {
   .panel__sheet {
-    --panel-inset: 1.5vh 1vw 1.5vh 0;
+    --panel-inset: 2vh 1.5vw 2vh 0;
     inset: 0 0 0 auto;
     width: min(64vw, 1280px);
-  }
-
-  .panel__bg {
-    border-radius: 2.5rem;
   }
 
   .panel__content {
     flex-direction: row;
     align-items: center;
     gap: clamp(2rem, 4vw, 5rem);
-    padding: 8vh 5vw;
+    padding: 5vh 4vw;
   }
 
   .panel__column--about {
@@ -268,7 +371,7 @@ ul {
   position: relative;
   display: inline-flex;
   gap: 0.5rem;
-  color: var(--color-grey);
+  color: var(--color-link);
   font-size: clamp(1rem, 1vw, 1.2rem);
   line-height: 1.3;
   text-align: left;
@@ -284,7 +387,7 @@ ul {
   top: 0;
   margin-left: 1.75rem;
   overflow: hidden;
-  color: var(--color-green);
+  color: var(--color-ok);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -307,13 +410,11 @@ ul {
 
 .skill__line {
   flex: 1;
-  height: 2px;
-  background-color: var(--color-grey);
-  opacity: 0.4;
+  border-top: 2px dotted var(--color-silver-dark);
 }
 
 .skill__tag {
-  color: var(--color-green);
+  color: var(--color-navy);
 }
 
 .skill__description {
@@ -321,7 +422,8 @@ ul {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .press-figure__arm {
+  .press-hint__cursor {
     animation: none;
+    transform: rotate(100deg);
   }
 }

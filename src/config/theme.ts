@@ -1,11 +1,24 @@
+/** Early-2000s desktop: sky wallpaper, classic window chrome, WordArt lettering. */
 export const palette = {
-  green: '#22e06b',
-  black: '#0d0d0d',
+  skyTop: '#2a74e0',
+  skyBottom: '#c6e9ff',
+  black: '#0a0a0a',
   white: '#ffffff',
-  grey: '#b4b4b4',
-  greyDark: '#3a3a3a',
-  /** Faint ink that sits back into the green background. */
-  greenDark: '#06481f',
+  /** Window face and its bevel shades. */
+  silver: '#c0c0c0',
+  silverLight: '#dfdfdf',
+  silverDark: '#808080',
+  /** Title bar gradient. */
+  navy: '#000080',
+  titleBlue: '#1084d0',
+  grey: '#4a4a4a',
+  link: '#0000ee',
+  hot: '#e3262e',
+  ok: '#0a8a32',
+  /** WordArt fill gradient and outline. */
+  wordTop: '#fff35c',
+  wordBottom: '#ff7a00',
+  wordInk: '#14206e',
 } as const
 
 export const fonts = {

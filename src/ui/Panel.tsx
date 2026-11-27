@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { useEffect, useRef } from 'react'
 import { isDesktopViewport } from '../config/theme'
 import { profile } from '../content/profile'
+import { controls } from '../content/scene'
 import { useUi } from '../store/ui'
 import { PANEL_ID } from './Controls'
 import { CtaCopy, CtaLink } from './Cta'
@@ -52,7 +53,33 @@ function Skills() {
   )
 }
 
-/** Details panel: slides in on a single press, elastic like the rest of the scene. */
+/** Window-style title bar; minimise and maximise are just for show, the cross closes the panel. */
+function TitleBar({ title, onClose }: { title: string; onClose: () => void }) {
+  return (
+    <div className="titlebar">
+      <span className="titlebar__title">{title}</span>
+      <span className="titlebar__buttons">
+        <span className="titlebar__button" aria-hidden="true">
+          <svg viewBox="0 0 16 16" focusable="false">
+            <path d="M4 12 H11" />
+          </svg>
+        </span>
+        <span className="titlebar__button" aria-hidden="true">
+          <svg viewBox="0 0 16 16" focusable="false">
+            <path d="M3.5 3.5 H12.5 V12.5 H3.5 Z M3.5 5 H12.5" />
+          </svg>
+        </span>
+        <button type="button" className="titlebar__button" onClick={onClose} aria-label={controls.closeLabel}>
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M4 4 L12 12 M12 4 L4 12" />
+          </svg>
+        </button>
+      </span>
+    </div>
+  )
+}
+
+/** Details panel: an old-school window that slides in on a single press, elastic like the rest of the scene. */
 export function Panel() {
   const open = useUi((s) => s.panelOpen)
   const close = useUi((s) => s.closePanel)
@@ -103,7 +130,9 @@ export function Panel() {
     <section ref={root} id={PANEL_ID} className="panel" aria-label={`About ${profile.name}`} inert={!open}>
       <div className="panel__backdrop" onClick={close} aria-hidden="true" />
       <div className="panel__sheet">
-        <div className="panel__bg" />
+        <div className="panel__bg">
+          <TitleBar title={`About ${profile.name}`} onClose={close} />
+        </div>
         <div className="panel__content">
           <div className="panel__column panel__column--about">
             <About />
