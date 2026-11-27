@@ -28,6 +28,7 @@ function About() {
         {profile.links.map((link) => (
           <CtaLink key={link.href} {...link} />
         ))}
+        <CtaLink {...profile.resume} download />
       </div>
     </div>
   )

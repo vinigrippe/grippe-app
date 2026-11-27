@@ -18,6 +18,10 @@ export const profile = {
 		{ label: "LinkedIn", href: "https://linkedin.com/in/viniciusgrippe" },
 		{ label: "GitHub", href: "https://github.com/vinigrippe" },
 	] satisfies ProfileLink[],
+	resume: {
+		label: "Download resume",
+		href: "/vini-grippe-resume.pdf",
+	} satisfies ProfileLink,
 	about: {
 		greeting: ["Hi, I'm Vini,", "Software Engineer", "Based in Dublin"],
 		paragraphs: [

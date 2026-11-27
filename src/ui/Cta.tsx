@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 import type { ProfileLink } from '../content/profile'
 import { useCharHover } from './useCharHover'
 
-export function CtaLink({ href, label }: ProfileLink) {
+export function CtaLink({ href, label, download }: ProfileLink & { download?: boolean }) {
   const { scope, enter, leave } = useCharHover<HTMLAnchorElement>()
 
   return (
@@ -13,8 +13,9 @@ export function CtaLink({ href, label }: ProfileLink) {
       ref={scope}
       className="cta"
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      download={download || undefined}
+      target={download ? undefined : '_blank'}
+      rel={download ? undefined : 'noopener noreferrer'}
       onMouseEnter={enter}
       onMouseLeave={leave}
       onFocus={enter}

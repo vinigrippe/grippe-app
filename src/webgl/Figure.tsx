@@ -11,6 +11,7 @@ import { useUi } from '../store/ui'
 import { Sprite } from './Sprite'
 import { createStickerTexture, type StickerTexture } from './stickerTexture'
 import type { Layout } from './useLayout'
+import { useTilt } from './useTilt'
 
 /** Figure px (y down) → px from the figure's bottom-centre (y up), the group's origin. */
 const localX = (x: number) => x - FIGURE.width / 2
@@ -40,11 +41,9 @@ interface ScatterTarget {
 
 /** Values the whole collage reacts to, written by the figure and read by every sticker. */
 interface Shared {
-  /** Pushes stickers away from the face (pokes). */
-  burst: number
-  /** Smaller push while the person is hovered. */
+  /** Pushes stickers away from the face while the person is hovered. */
   swell: number
-  /** Smoothed pointer, -1 to 1. */
+  /** Smoothed pointer (or device tilt), -1 to 1. */
   pointer: Vector2
   /** Where each sticker flies when the name is clicked, and until when (ms) they are away. */
   scatter: ScatterTarget[]
@@ -220,9 +219,9 @@ function StickerSprite({ index, sticker, art, renderOrder, shared, interactive, 
     const g = group.current
     if (!g) return
     const m = motion.current
-    const { burst, swell, pointer, scatter: targets } = shared.current
+    const { swell, pointer, scatter: targets } = shared.current
     const idle = idleMotion(sticker.motion ?? 'float', state.clock.elapsedTime + phase)
-    const reach = m.intro * (1 + 0.14 * burst + 0.05 * swell)
+    const reach = m.intro * (1 + 0.05 * swell)
     const depth = sticker.front ? 10 : -7
     const away = targets[index]
 
@@ -279,14 +278,14 @@ export function Figure({ layout }: { layout: Layout }) {
   const panelOpen = useUi((s) => s.panelOpen)
   const cheers = useUi((s) => s.cheers)
   const [hovered, setHovered] = useState<number | 'person' | null>(null)
-  useCursor(hovered !== null)
+  useCursor(typeof hovered === 'number')
   const interactive = !panelOpen
+  const tilt = useTilt()
 
   const group = useRef<Group>(null)
   const body = useRef<Group>(null)
   const motion = useRef({ intro: 0, open: 0, squashX: 1, squashY: 1 })
   const shared = useRef<Shared>({
-    burst: 0,
     swell: 0,
     pointer: new Vector2(),
     scatter: stickers.map(() => ({ x: 0, y: 0, spin: 0 })),
@@ -318,14 +317,6 @@ export function Figure({ layout }: { layout: Layout }) {
       .to(motion.current, { squashX: 1, squashY: 1, duration: 0.9, ease: 'elastic.out(1, 0.35)' })
   })
 
-  const burst = contextSafe((amount: number) => {
-    gsap.killTweensOf(shared.current, 'burst')
-    gsap
-      .timeline()
-      .to(shared.current, { burst: amount, duration: 0.15, ease: 'power2.out' })
-      .to(shared.current, { burst: 0, duration: 1.2, ease: 'elastic.out(1, 0.4)' })
-  })
-
   // The stickers run their own flight; here we only deal them new spots, unless they are still out.
   const celebrate = useEffectEvent(() => {
     const now = performance.now()
@@ -342,18 +333,13 @@ export function Figure({ layout }: { layout: Layout }) {
     if (panelOpen) setHovered(null)
   }, [panelOpen])
 
-  const poke = () => {
-    squash(1.07, 0.92)
-    burst(0.7)
-  }
-
   useFrame((state) => {
     const g = group.current
     if (!g) return
     const m = motion.current
     const t = state.clock.elapsedTime
     const { figure: rest, figureOpen: open } = layout
-    const pointer = shared.current.pointer.lerp(state.pointer, 0.05)
+    const pointer = shared.current.pointer.lerp(tilt.current ?? state.pointer, 0.05)
 
     const unit = MathUtils.lerp(rest.unit, open.unit, m.open) * m.intro
     g.position.set(MathUtils.lerp(rest.x, open.x, m.open) + pointer.x * 12, MathUtils.lerp(rest.y, open.y, m.open), 0)
@@ -368,10 +354,8 @@ export function Figure({ layout }: { layout: Layout }) {
       if (interactive) setHovered('person')
     },
     onPointerOut: () => setHovered((h) => (h === 'person' ? null : h)),
-    onClick: (event: ThreeEvent<MouseEvent>) => {
-      event.stopPropagation()
-      if (interactive) poke()
-    },
+    // Still catches clicks so the stickers behind the person stay out of reach.
+    onClick: (event: ThreeEvent<MouseEvent>) => event.stopPropagation(),
   }
   const personZ = PERSON_ORDER / 100
 
